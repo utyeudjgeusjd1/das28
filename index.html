@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DAS28评估">
+<title>DAS28 类风湿关节炎活动度评估</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f766e'/%3E%3Ctext x='50' y='68' font-size='50' text-anchor='middle' fill='white'%3E✋%3C/text%3E%3C/svg%3E">
+<style>
+  .app{
+    --p:#0f766e; --p2:#14b8a6; --pl:#e6f6f4;
+    --bg:#f3f6f6; --card:#ffffff; --line:#e6ecec;
+    --tx:#17252a; --mute:#61727a; --faint:#9aa8ad;
+    --T:#e11d48; --Tl:#ffe4ea; --S:#2563eb; --Sl:#e3ecff;
+    --g:#16a34a; --gl:#e7f7ec; --y:#ca8a04; --yl:#fdf6dc;
+    --o:#ea580c; --ol:#fdeee4; --r:#dc2626; --rl:#fde8e8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:15px;line-height:1.5}
+  body.lock{overflow:hidden}
+  .app{max-width:560px;margin:0 auto;background:var(--bg);color:var(--tx);min-height:100vh;position:relative;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  input,select{font:inherit;color:var(--tx)}
+  [hidden]{display:none!important}
+
+  .hero{background:linear-gradient(135deg,#115e59 0%,#0f766e 50%,#2dd4bf 100%);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 54px;position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;right:-40px;top:-30px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .hero h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.5px}
+  .hero p{margin:4px 0 0;font-size:13px;opacity:.88}
+  .hero .badge{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:4px 10px;border-radius:999px;font-size:12px}
+  .wrap{padding:0 14px;margin-top:-38px;position:relative;z-index:1}
+
+  .card{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(15,60,60,.06);margin-bottom:12px;overflow:hidden}
+  .card-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;gap:10px;width:100%;text-align:left}
+  .card-h .t{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px}
+  .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:var(--pl);flex:none}
+  .sub{font-size:12px;color:var(--mute);font-weight:400}
+  .chip{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--pl);color:var(--p);white-space:nowrap;font-weight:600}
+  .caret{transition:transform .2s;color:var(--faint);font-size:12px}
+  .collapsed .caret{transform:rotate(-90deg)}
+
+  .form{padding:0 16px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .form label{display:block;font-size:12px;color:var(--mute)}
+  .form input,.form select{width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#f9fbfb;outline:none;font-size:14px;appearance:none;-webkit-appearance:none}
+  .form input:focus,.form select:focus{border-color:var(--p2);background:#fff}
+  .form .full{grid-column:1/-1}
+
+  /* joint picker */
+  .modebar{display:flex;gap:8px;padding:0 16px 10px}
+  .mode{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px;border-radius:12px;border:2px solid var(--line);font-weight:600;font-size:15px;background:#fff;transition:all .15s}
+  .mode .cnt{font-size:13px;font-weight:700;padding:0 8px;border-radius:999px;background:#eef2f2;color:var(--mute);min-width:44px;text-align:center}
+  .mode.T.on{border-color:var(--T);background:var(--Tl);color:var(--T)}
+  .mode.T.on .cnt{background:var(--T);color:#fff}
+  .mode.S.on{border-color:var(--S);background:var(--Sl);color:var(--S)}
+  .mode.S.on .cnt{background:var(--S);color:#fff}
+  .tip{font-size:12.5px;color:var(--mute);padding:0 16px 6px;text-align:center}
+  .tip b{font-weight:600}
+  .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-size:12px;color:var(--mute);padding:6px 16px 12px}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .lg{width:14px;height:14px;border-radius:50%;display:inline-block;border:1.5px solid #aab5b8;background:#fff}
+  .lg.t{background:var(--T);border-color:var(--T)}
+  .lg.s{border:3.5px solid var(--S)}
+  .lg.ts{background:var(--T);border:3.5px solid var(--S)}
+  .lg.d{width:8px;height:8px;background:#cfd8da;border:0}
+  .figs{padding:0 6px}
+  .fig-t{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);padding:2px 14px 0;font-weight:600}
+  svg.fig{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .jt{cursor:pointer}
+  .jt .dot{fill:#fff;stroke:#9fb0b4;stroke-width:1.6;transition:fill .15s,stroke .15s,stroke-width .15s}
+  .jt.t .dot{fill:var(--T);stroke:var(--T)}
+  .jt.s .dot{stroke:var(--S);stroke-width:4}
+  .jt.t.s .dot{fill:var(--T);stroke:var(--S);stroke-width:4}
+  .jt .hit{fill:transparent}
+  .jt:active .dot{opacity:.7}
+  .pulse{animation:pl .35s ease}
+  @keyframes pl{0%{transform:scale(1)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
+  .jt .dot{transform-box:fill-box;transform-origin:center}
+  .hand-link{cursor:pointer}
+  .jtools{display:flex;gap:8px;padding:6px 16px 14px}
+  .jtools .btn{flex:1;padding:9px;font-size:13.5px;text-align:center}
+
+  /* joint table */
+  .jtab{width:100%;border-collapse:collapse;font-size:13.5px}
+  .jtab th{font-size:12px;color:var(--mute);font-weight:500;padding:8px 2px;border-top:1px solid var(--line);background:#fafcfc}
+  .jtab td{padding:6px 2px;border-top:1px solid var(--line);text-align:center}
+  .jtab td:first-child{text-align:left;padding-left:16px}
+  .jtab td.n .en{display:block;font-size:11px;color:var(--faint)}
+  .tg{width:34px;height:30px;border-radius:8px;border:1.5px solid var(--line);font-size:12px;font-weight:700;color:var(--faint)}
+  .tg.T.on{background:var(--T);border-color:var(--T);color:#fff}
+  .tg.S.on{background:var(--S);border-color:var(--S);color:#fff}
+  .jtab tfoot td{font-weight:700;background:#fafcfc}
+
+  /* inputs */
+  .fld{padding:12px 16px;border-top:1px solid var(--line)}
+  .fld .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .fld .nm{font-weight:600}
+  .fld .nm small{font-weight:400;color:var(--faint);font-size:12px;margin-left:4px}
+  .fld .q{font-size:12.5px;color:var(--mute);margin-top:3px}
+  .numbox{display:flex;align-items:center;gap:6px}
+  .numbox input{width:86px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#f9fbfb;text-align:right;font-size:16px;font-weight:600;outline:none}
+  .numbox input:focus{border-color:var(--p2);background:#fff}
+  .numbox .u{font-size:12px;color:var(--mute);min-width:34px}
+  .clr{width:26px;height:26px;border-radius:50%;background:#eef2f2;color:var(--mute);font-size:13px;flex:none}
+  input[type=range]{width:100%;margin:12px 0 0;accent-color:var(--p);height:28px}
+  .rlab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint)}
+  .tag{font-size:11px;padding:1px 7px;border-radius:6px;background:var(--pl);color:var(--p);font-weight:600;margin-left:6px;vertical-align:1px}
+  .tag.g{background:#f0f2f2;color:var(--mute)}
+
+  .notice{display:flex;gap:10px;padding:12px 14px;background:#fff;border-radius:14px;font-size:12.5px;color:var(--mute);margin-bottom:12px;box-shadow:0 2px 10px rgba(15,60,60,.05)}
+  .notice b{color:var(--tx)}
+
+  .scorebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(62px + env(safe-area-inset-bottom));width:calc(100% - 20px);max-width:540px;background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(15,60,60,.18);display:flex;align-items:center;padding:10px 10px 10px 12px;gap:12px;z-index:20}
+  .sb-num{min-width:58px;height:50px;padding:0 6px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;flex:none;transition:background .25s;background:#9aa8ad}
+  .sb-info{flex:1;min-width:0}
+  .sb-l{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-s{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btn{background:var(--p);color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;font-size:15px;white-space:nowrap}
+  .btn:active{opacity:.85}
+  .btn.ghost{background:var(--pl);color:var(--p)}
+  .btn.line{background:#fff;color:var(--tx);border:1px solid var(--line)}
+
+  .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;z-index:21}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--faint);gap:2px}
+  .tab svg{width:22px;height:22px}
+  .tab.on{color:var(--p);font-weight:600}
+
+  .mask{position:fixed;inset:0;background:rgba(10,30,30,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+  .mask.show{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:100%;max-width:560px;max-height:92vh;background:var(--bg);border-radius:22px 22px 0 0;z-index:41;transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+  .sheet.show{transform:translate(-50%,0)}
+  .sheet-h{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px}
+  .grab{width:40px;height:4px;border-radius:4px;background:#d3dcdd;margin:8px auto 0}
+  .sheet-b{overflow-y:auto;padding:4px 14px calc(16px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+  .x{width:32px;height:32px;border-radius:50%;background:#e6ecec;display:grid;place-items:center;font-size:16px;color:var(--mute)}
+
+  .res-top{padding:22px 16px 18px;text-align:center}
+  .big{font-size:52px;font-weight:800;line-height:1}
+  .big-l{font-size:13px;color:var(--mute);margin-bottom:6px}
+  .lvl{display:inline-block;margin-top:12px;padding:5px 16px;border-radius:999px;font-weight:700;font-size:17px}
+  .lvl-en{font-size:12px;color:var(--mute);margin-top:4px}
+  .gauge{margin:22px 4px 2px;position:relative}
+  .gauge .bars{display:flex;gap:2px;height:10px}
+  .gauge .bars div{border-radius:3px}
+  .gauge .ticks{position:relative;height:16px;font-size:11px;color:var(--mute);margin-top:4px}
+  .gauge .ticks span{position:absolute;transform:translateX(-50%)}
+  .pin{position:absolute;top:-10px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--tx);transform:translateX(-7px)}
+  .sec{padding:14px 16px}
+  .sec h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:6px}
+  .advice{font-size:14px;line-height:1.6;padding:12px 14px;border-radius:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .mcard .k{font-size:12px;color:var(--mute)}
+  .mcard .v{font-size:24px;font-weight:800;line-height:1.25}
+  .mcard .g{font-size:12px;font-weight:600}
+  .mcard .f{font-size:11px;color:var(--faint)}
+  .mcard.na .v{font-size:14px;color:var(--faint);font-weight:500;padding:6px 0}
+  .kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
+  .kv:first-of-type{border-top:0}
+  .kv .l{color:var(--mute);min-width:0}
+  .kv>b,.kv>span:last-child{white-space:nowrap;flex-shrink:0}
+  .tapbar{margin:2px 16px 8px;padding:7px 12px;border-radius:10px;background:#f4f8f8;font-size:12.5px;color:var(--mute);text-align:center;min-height:33px;display:flex;align-items:center;justify-content:center}
+  .jsum{padding:0 16px 8px;font-size:12.5px;line-height:1.7}
+  .pswitch{display:inline-flex;background:#eef2f2;border-radius:999px;padding:3px;margin-bottom:8px;gap:2px}
+  .pswitch button{padding:4px 12px;border-radius:999px;font-size:12.5px;color:var(--mute);font-weight:600}
+  .pswitch button.on{background:#fff;color:var(--p);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .jlist{font-size:13.5px;line-height:1.7}
+  .pillT,.pillS{display:inline-block;padding:0 8px;border-radius:6px;margin:2px 3px 2px 0;font-size:12.5px}
+  .pillT{background:var(--Tl);color:var(--T)} .pillS{background:var(--Sl);color:var(--S)}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+  .actions .btn{text-align:center}
+  .disc{font-size:11.5px;color:var(--faint);text-align:center;line-height:1.6;padding:6px 8px 4px}
+  .warn{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--yl);color:#854d0e;font-size:13px;line-height:1.5}
+
+  .hrow{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+  .hrow:first-child{border-top:0}
+  .hnum{min-width:50px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;flex:none}
+  .hm{flex:1;min-width:0}
+  .hm .a{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hm .b{font-size:12px;color:var(--mute)}
+  .empty{padding:40px 20px;text-align:center;color:var(--faint);font-size:14px}
+  .empty .e{font-size:40px;margin-bottom:8px}
+  .trend svg{display:block;width:100%;height:auto}
+  .filter{padding:0 16px 12px}
+  .filter select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#f9fbfb;font-size:14px}
+
+  .g p{margin:0 0 10px;font-size:14px;color:#33464c;line-height:1.7}
+  .g ul{margin:0 0 10px;padding-left:18px;font-size:14px;color:#33464c;line-height:1.7}
+  .formula{background:#f4f8f8;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace;color:#1f3a40;word-break:break-word}
+  .lvtable{width:100%;border-collapse:collapse;font-size:13px}
+  .lvtable td,.lvtable th{padding:9px 6px;border-top:1px solid var(--line);vertical-align:top;text-align:left}
+  .lvtable th{font-weight:600;color:var(--mute);font-size:12px}
+  .dotc{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+
+  .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.9);background:rgba(15,30,35,.88);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:all .2s;max-width:80%;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .quick{display:flex;gap:8px;padding:0 0 12px}
+  .quick .btn{flex:1;padding:10px;font-size:14px;text-align:center}
+  .seg{display:flex;background:#eef2f2;border-radius:10px;padding:3px;margin-top:4px}
+  .seg button{flex:1;padding:6px 0;border-radius:8px;font-size:14px;color:var(--mute)}
+  .seg button.on{background:#fff;color:var(--p);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- ================= 评估 ================= -->
+<section id="view-assess">
+  <div class="hero">
+    <h1>DAS28 类风湿关节炎活动度评估</h1>
+    <p>28 关节疾病活动度评分 · DAS28-ESR / CRP · CDAI / SDAI</p>
+    <span class="badge">👆 在关节图上直接点选压痛、肿胀部位</span>
+  </div>
+  <div class="wrap">
+
+    <div class="card" id="patientCard">
+      <button class="card-h" id="patientToggle">
+        <span class="t"><span class="ico">👤</span><span>患者信息 <span class="sub">（选填）</span></span></span>
+        <span class="caret">▼</span>
+      </button>
+      <div class="form" id="patientForm">
+        <label>患者姓名<input id="f_name" placeholder="请输入姓名" autocomplete="off"></label>
+        <label>病历号/ID<input id="f_id" placeholder="病历号" autocomplete="off"></label>
+        <label>性别<select id="f_sex"><option value="">请选择</option><option>女</option><option>男</option></select></label>
+        <label>年龄<input id="f_age" type="number" inputmode="numeric" placeholder="岁"></label>
+        <label>评估日期<input id="f_date" type="date"></label>
+        <label>随访阶段<select id="f_stage"><option value="">请选择</option><option>初诊</option><option>复诊</option></select></label>
+        <label class="full">评估医师<input id="f_doc" placeholder="医师姓名" autocomplete="off"></label>
+      </div>
+    </div>
+
+    <!-- 关节图 -->
+    <div class="card" id="jointCard">
+      <div class="card-h"><span class="t"><span class="ico">🦴</span><span>28 关节查体<div class="sub">选择模式后点击关节，再点一次取消</div></span></span></div>
+      <div class="modebar">
+        <button class="mode T on" data-mode="T">压痛 <span class="cnt" id="cntT">0/28</span></button>
+        <button class="mode S" data-mode="S">肿胀 <span class="cnt" id="cntS">0/28</span></button>
+      </div>
+      <div class="tip" id="modeTip">当前：标记<b style="color:var(--T)">压痛关节</b>（TJC28）</div>
+      <div class="legend">
+        <span><i class="lg"></i>正常</span><span><i class="lg t"></i>压痛</span><span><i class="lg s"></i>肿胀</span><span><i class="lg ts"></i>压痛+肿胀</span><span><i class="lg d"></i>不计入</span>
+      </div>
+      <div class="figs">
+        <div class="fig-t"><span>患者右侧 R</span><span>全身关节</span><span>患者左侧 L</span></div>
+        <svg class="fig" id="bodySvg" viewBox="0 0 300 410"></svg>
+        <div class="fig-t" id="handsAnchor" style="margin-top:6px"><span>右手 R</span><span>双手（掌面朝前）</span><span>左手 L</span></div>
+        <svg class="fig" id="handSvg" viewBox="0 0 360 278"></svg>
+      </div>
+      <div class="tapbar" id="tapInfo">点击上方全身或双手关节圆点进行标记</div>
+      <div class="jsum" id="jointPills" hidden></div>
+      <div class="jtools">
+        <button class="btn line" id="clearMode">清除当前模式</button>
+        <button class="btn line" id="clearJoints">清除全部关节</button>
+      </div>
+    </div>
+
+    <!-- 表格模式 -->
+    <div class="card collapsed" id="tableCard">
+      <button class="card-h" id="tableToggle">
+        <span class="t"><span class="ico">📋</span><span>关节清单 <span class="sub">（表格核对 / 录入）</span></span></span>
+        <span class="caret">▼</span>
+      </button>
+      <div id="tableWrap" hidden></div>
+    </div>
+
+    <!-- 指标 -->
+    <div class="card">
+      <div class="card-h"><span class="t"><span class="ico">🧪</span><span>总体评估与实验室指标<div class="sub">ESR 与 CRP 至少填写一项</div></span></span></div>
+
+      <div class="fld">
+        <div class="top"><div><div class="nm">患者总体健康评估 GH<span class="tag">DAS28 必填</span></div></div>
+          <div class="numbox"><input id="v_gh" type="number" inputmode="decimal" placeholder="—"><span class="u">mm</span><button class="clr" data-clr="gh">✕</button></div></div>
+        <div class="q">“综合考虑关节炎对您生活的所有影响，您认为今天自己的总体状况如何？”</div>
+        <input type="range" id="r_gh" min="0" max="100" step="1" value="0">
+        <div class="rlab"><span>0 极好</span><span>50</span><span>100 极差</span></div>
+      </div>
+
+      <div class="fld">
+        <div class="top"><div class="nm">血沉 ESR<span class="tag">DAS28-ESR</span></div>
+          <div class="numbox"><input id="v_esr" type="number" inputmode="decimal" placeholder="—"><span class="u">mm/h</span><button class="clr" data-clr="esr">✕</button></div></div>
+      </div>
+      <div class="fld">
+        <div class="top"><div class="nm">C 反应蛋白 CRP<span class="tag">DAS28-CRP</span><div class="q">单位 mg/L（正常 &lt; 5~10）</div></div>
+          <div class="numbox"><input id="v_crp" type="number" inputmode="decimal" placeholder="—"><span class="u">mg/L</span><button class="clr" data-clr="crp">✕</button></div></div>
+      </div>
+
+      <div class="fld">
+        <div class="top"><div class="nm">医师总体评估 PhGA<span class="tag g">CDAI/SDAI 辅助</span></div>
+          <div class="numbox"><input id="v_phga" type="number" inputmode="decimal" placeholder="—"><span class="u">mm</span><button class="clr" data-clr="phga">✕</button></div></div>
+        <div class="q">医师根据体征与检查对疾病活动度的总体评分</div>
+        <input type="range" id="r_phga" min="0" max="100" step="1" value="0">
+        <div class="rlab"><span>0 无活动</span><span>50</span><span>100 极度活动</span></div>
+      </div>
+
+      <div class="fld">
+        <div class="top"><div class="nm">患者关节疼痛 Pain VAS<span class="tag g">记录用</span></div>
+          <div class="numbox"><input id="v_pain" type="number" inputmode="decimal" placeholder="—"><span class="u">mm</span><button class="clr" data-clr="pain">✕</button></div></div>
+        <div class="q">过去一周平均关节疼痛程度（0 = 无痛，100 = 剧痛）</div>
+        <input type="range" id="r_pain" min="0" max="100" step="1" value="0">
+        <div class="rlab"><span>0 无痛</span><span>50</span><span>100 剧痛</span></div>
+      </div>
+    </div>
+
+    <!-- 疗效 -->
+    <div class="card">
+      <div class="card-h"><span class="t"><span class="ico">📉</span><span>EULAR 疗效反应 <span class="sub">（选填）</span><div class="sub">填写基线或上次 DAS28，自动判定疗效</div></span></span></div>
+      <div class="fld">
+        <div class="top"><div class="nm">基线 / 上次 DAS28</div>
+          <div class="numbox"><input id="v_base" type="number" inputmode="decimal" placeholder="—"><span class="u">分</span><button class="clr" data-clr="base">✕</button></div></div>
+        <div style="margin-top:8px"><button class="btn ghost" id="fillBase" style="padding:8px 12px;font-size:13px">↺ 调取该患者上次记录</button></div>
+      </div>
+    </div>
+
+    <div class="notice"><span>💡</span><span>查体采用拇指与食指双指触诊法，施加约 4 kg/cm² 压力（甲床刚好发白）。<b>远端指间关节（DIP）、髋、踝及跖趾关节不纳入 DAS28。</b></span></div>
+
+    <div class="quick">
+      <button class="btn line" id="resetBtn">↺ 清空重评</button>
+      <button class="btn" id="resultBtn2">生成评估结果</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 记录 ================= -->
+<section id="view-history" hidden>
+  <div class="hero"><h1>评估记录</h1><p>保存在本机，可追踪 DAS28 变化趋势</p></div>
+  <div class="wrap">
+    <div class="card">
+      <div class="card-h"><span class="t"><span class="ico">📈</span>DAS28 趋势</span><span class="sub" id="trendCount"></span></div>
+      <div class="filter"><select id="patientFilter"></select></div>
+      <div class="trend" id="trend" style="padding:0 10px 12px"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="t"><span class="ico">🗂</span>历史记录</span><button class="chip" id="clearHist" style="background:var(--rl);color:var(--r)">清空</button></div>
+      <div id="histList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 说明 ================= -->
+<section id="view-guide" hidden>
+  <div class="hero"><h1>使用说明与标准</h1><p>DAS28 计算公式、分级标准与疗效评估</p></div>
+  <div class="wrap g">
+    <div class="card"><div class="sec">
+      <h3>🖐 填表说明</h3>
+      <p>临床医师通过标准关节查体（拇指与食指双指触诊法，施加约 4 kg/cm² 压力，即甲床刚好发白）逐一检查双侧共 28 个关节，存在压痛或肿胀记 1 分，无则记 0 分。</p>
+      <p><b>纳入关节（每侧 14 个）：</b>肩、肘、腕、第 1–5 掌指关节（MCP）、拇指指间关节（IP）及第 2–5 近端指间关节（PIP）、膝。</p>
+      <p><b>不纳入：</b>远端指间关节（DIP）、髋关节、踝关节及足部跖趾关节。</p>
+    </div></div>
+    <div class="card"><div class="sec">
+      <h3>🧮 计算公式</h3>
+      <p><b>DAS28-ESR</b></p>
+      <div class="formula">0.56×√TJC28 + 0.28×√SJC28 + 0.70×ln(ESR) + 0.014×GH<br>无 GH 时：[0.56×√TJC28 + 0.28×√SJC28 + 0.70×ln(ESR)]×1.08 + 0.16</div>
+      <p><b>DAS28-CRP</b>（CRP 单位 mg/L）</p>
+      <div class="formula">0.56×√TJC28 + 0.28×√SJC28 + 0.36×ln(CRP+1) + 0.014×GH + 0.96<br>无 GH 时：[0.56×√TJC28 + 0.28×√SJC28 + 0.36×ln(CRP+1)]×1.10 + 1.15</div>
+      <p><b>CDAI / SDAI</b></p>
+      <div class="formula">CDAI = TJC28 + SJC28 + PGA(cm) + PhGA(cm)<br>SDAI = CDAI + CRP(mg/dL)</div>
+      <p style="font-size:12.5px;color:var(--mute)">本工具中 VAS 以 mm 录入，计算 CDAI/SDAI 时自动换算为 cm（÷10）；CRP 自动由 mg/L 换算为 mg/dL（÷10）。ESR 低于 1 时按 1 计算。</p>
+    </div></div>
+    <div class="card"><div class="sec">
+      <h3>🎯 DAS28 疾病活动度分级</h3>
+      <table class="lvtable" id="lvTable"></table>
+    </div></div>
+    <div class="card"><div class="sec">
+      <h3>📊 CDAI / SDAI 分级</h3>
+      <table class="lvtable">
+        <tr><th>分级</th><th>CDAI</th><th>SDAI</th></tr>
+        <tr><td>临床缓解</td><td>≤ 2.8</td><td>≤ 3.3</td></tr>
+        <tr><td>低度活动</td><td>≤ 10</td><td>≤ 11</td></tr>
+        <tr><td>中度活动</td><td>≤ 22</td><td>≤ 26</td></tr>
+        <tr><td>高度活动</td><td>&gt; 22</td><td>&gt; 26</td></tr>
+      </table>
+    </div></div>
+    <div class="card"><div class="sec">
+      <h3>📉 EULAR 疗效反应标准</h3>
+      <table class="lvtable">
+        <tr><th>当前 DAS28</th><th>改善 &gt; 1.2</th><th>0.6 &lt; 改善 ≤ 1.2</th><th>改善 ≤ 0.6</th></tr>
+        <tr><td>≤ 3.2</td><td style="color:var(--g);font-weight:600">良好应答</td><td>中等应答</td><td>无应答</td></tr>
+        <tr><td>3.2 – 5.1</td><td>中等应答</td><td>中等应答</td><td>无应答</td></tr>
+        <tr><td>&gt; 5.1</td><td>中等应答</td><td>无应答</td><td>无应答</td></tr>
+      </table>
+    </div></div>
+    <p class="disc">本工具依据《类风湿关节炎 DAS28 评分量表》设计，仅供专业医务人员辅助评估参考，<br>不能替代医生的临床判断与诊疗决策。</p>
+  </div>
+</section>
+
+<div class="scorebar" id="scorebar">
+  <div class="sb-num" id="sbNum">—</div>
+  <div class="sb-info"><div class="sb-l" id="sbLevel">请完成关节查体</div><div class="sb-s" id="sbSub">TJC 0 · SJC 0</div></div>
+  <button class="btn" id="resultBtn">查看结果</button>
+</div>
+
+<nav class="tabbar">
+  <button class="tab on" data-view="assess"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 12l2 2 4-4"/></svg>评估</button>
+  <button class="tab" data-view="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>记录</button>
+  <button class="tab" data-view="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>说明</button>
+</nav>
+
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <div class="sheet-h"><b style="font-size:17px">评估结果</b><button class="x" id="closeSheet">✕</button></div>
+  <div class="sheet-b" id="sheetBody"></div>
+</div>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  /* ================= 数据 ================= */
+  var JOINTS=[
+    {k:'sh',  n:'肩关节', s:'肩', en:'Shoulder'},
+    {k:'el',  n:'肘关节', s:'肘', en:'Elbow'},
+    {k:'wr',  n:'腕关节', s:'腕', en:'Wrist'},
+    {k:'mcp1',n:'第一掌指关节', s:'MCP1', en:'MCP 1 拇指'},
+    {k:'mcp2',n:'第二掌指关节', s:'MCP2', en:'MCP 2 食指'},
+    {k:'mcp3',n:'第三掌指关节', s:'MCP3', en:'MCP 3 中指'},
+    {k:'mcp4',n:'第四掌指关节', s:'MCP4', en:'MCP 4 环指'},
+    {k:'mcp5',n:'第五掌指关节', s:'MCP5', en:'MCP 5 小指'},
+    {k:'pip1',n:'拇指指间关节', s:'拇指IP', en:'Thumb IP'},
+    {k:'pip2',n:'第二近端指间关节', s:'PIP2', en:'PIP 2 食指'},
+    {k:'pip3',n:'第三近端指间关节', s:'PIP3', en:'PIP 3 中指'},
+    {k:'pip4',n:'第四近端指间关节', s:'PIP4', en:'PIP 4 环指'},
+    {k:'pip5',n:'第五近端指间关节', s:'PIP5', en:'PIP 5 小指'},
+    {k:'kn',  n:'膝关节', s:'膝', en:'Knee'}
+  ];
+  var JMAP={};JOINTS.forEach(function(j,i){j.i=i;JMAP[j.k]=j});
+  var LEVELS=[
+    {name:'临床缓解',en:'Remission',c:'#16a34a',bg:'#e7f7ec',range:'DAS28 < 2.6',th:'< 2.6',
+     adv:'炎症得到完全控制，为初治及长程 RA 患者的首要治疗目标；持续缓解 ≥ 6 个月可评估规范减量。'},
+    {name:'低度疾病活动',en:'Low Disease Activity (LDA)',c:'#ca8a04',bg:'#fdf6dc',range:'2.6 ≤ DAS28 ≤ 3.2',th:'2.6 – 3.2',
+     adv:'对于病程较长或既往多种药物治疗失败的难治性患者，可作为替代达标治疗目标，维持当前方案或微调。'},
+    {name:'中度疾病活动',en:'Moderate Disease Activity (MDA)',c:'#ea580c',bg:'#fdeee4',range:'3.2 < DAS28 ≤ 5.1',th:'> 3.2 – 5.1',
+     adv:'提示滑膜炎症仍未有效控制，存在骨侵蚀进展风险；建议每 1–3 个月复评并调整 / 联合 DMARDs 方案。'},
+    {name:'高度疾病活动',en:'High Disease Activity (HDA)',c:'#dc2626',bg:'#fde8e8',range:'DAS28 > 5.1',th:'> 5.1',
+     adv:'重度活动性滑膜炎，关节破坏风险极高；需积极强化治疗（联合 cDMARDs 或启动生物制剂 / 靶向合成 DMARDs）。'}
+  ];
+  var SHORT=['缓解','低度活动','中度活动','高度活动'];
+  function gradeDAS(v){v=Math.round(v*100)/100;return v<2.6?0:v<=3.2?1:v<=5.1?2:3}
+  function gradeCDAI(v){return v<=2.8?0:v<=10?1:v<=22?2:3}
+  function gradeSDAI(v){return v<=3.3?0:v<=11?1:v<=26?2:3}
+  function eular(cur,base){var d=base-cur;
+    if(d>1.2)return cur<=3.2?{t:'良好应答',c:'#16a34a'}:{t:'中等应答',c:'#ca8a04'};
+    if(d>0.6)return cur<=5.1?{t:'中等应答',c:'#ca8a04'}:{t:'无应答',c:'#dc2626'};
+    return {t:'无应答',c:'#dc2626'}}
+
+  /* ================= 存储 ================= */
+  var mem={};
+  var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return k in mem?mem[k]:d}},
+             set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}}};
+  var K_DRAFT='das28_draft',K_HIST='das28_history';
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function f2(v){return (Math.round(v*100)/100).toFixed(2)}
+  function f1(v){return String(Math.round(v*10)/10)}
+
+  /* ================= 状态 ================= */
+  var PF=['name','id','sex','age','date','stage','doc'];
+  var VF=['gh','esr','crp','phga','pain','base'];
+  var st={T:{},S:{}}, mode='T', prefK='ESR';
+  var draft=store.get(K_DRAFT,null);
+  if(draft){(draft.T||[]).forEach(function(k){st.T[k]=1});(draft.S||[]).forEach(function(k){st.S[k]=1})}
+  function keys(o){return Object.keys(o).filter(function(k){return o[k]})}
+  function patient(){var p={};PF.forEach(function(f){p[f]=$('f_'+f).value.trim()});return p}
+  function val(f){var s=$('v_'+f).value;if(s===''||s==null)return null;var n=parseFloat(s);return isNaN(n)?null:n}
+  function saveDraft(){var v={};VF.forEach(function(f){v[f]=$('v_'+f).value});store.set(K_DRAFT,{T:keys(st.T),S:keys(st.S),p:patient(),v:v})}
+
+  /* ================= 关节图绘制 ================= */
+  var NS='http://www.w3.org/2000/svg';
+  var SKIN='#f6ede6', SKIN_E='#dcc9bb';
+  function limb(pts,w){var p=pts.map(function(a){return a.join(',')}).join(' ');
+    return '<polyline points="'+p+'" fill="none" stroke="'+SKIN_E+'" stroke-width="'+(w+3)+'" stroke-linecap="round" stroke-linejoin="round"/>'+
+           '<polyline points="'+p+'" fill="none" stroke="'+SKIN+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'}
+  function jt(key,x,y,r){return '<g class="jt" data-k="'+key+'"><circle class="hit" cx="'+x+'" cy="'+y+'" r="'+(r+7)+'"/><circle class="dot" cx="'+x+'" cy="'+y+'" r="'+r+'"/></g>'}
+
+  function drawBody(){
+    var h='';
+    var mx=function(x){return 300-x};
+    h+=limb([[132,226],[126,318],[122,394]],30)+limb([[168,226],[174,318],[178,394]],30);
+    h+=limb([[108,100],[86,172],[72,238]],22)+limb([[192,100],[214,172],[228,238]],22);
+    h+='<path d="M106 92 Q150 82 194 92 Q200 120 196 150 Q190 196 188 236 L112 236 Q110 196 104 150 Q100 120 106 92Z" fill="'+SKIN+'" stroke="'+SKIN_E+'" stroke-width="1.5"/>';
+    h+='<rect x="139" y="66" width="22" height="24" rx="6" fill="'+SKIN+'" stroke="'+SKIN_E+'" stroke-width="1.5"/>';
+    h+='<circle cx="150" cy="46" r="26" fill="'+SKIN+'" stroke="'+SKIN_E+'" stroke-width="1.5"/>';
+    h+='<g class="hand-link"><ellipse cx="67" cy="266" rx="11" ry="19" fill="'+SKIN+'" stroke="'+SKIN_E+'" stroke-width="1.5"/>'+
+       '<ellipse cx="233" cy="266" rx="11" ry="19" fill="'+SKIN+'" stroke="'+SKIN_E+'" stroke-width="1.5"/>'+
+       '<text x="38" y="300" font-size="12" fill="#9aa8ad">手部↓</text><text x="232" y="300" font-size="12" fill="#9aa8ad">手部↓</text></g>';
+    // anatomical labels
+    [['肩',84,96],['肘',60,176],['腕',46,242],['膝',96,322]].forEach(function(a){
+      h+='<text x="'+a[1]+'" y="'+a[2]+'" font-size="11.5" fill="#9aa8ad" text-anchor="end">'+a[0]+'</text>'+
+         '<text x="'+mx(a[1])+'" y="'+a[2]+'" font-size="11.5" fill="#9aa8ad">'+a[0]+'</text>';
+    });
+    // ignored joints: hips, ankles
+    [[132,232],[168,232],[122,392],[178,392]].forEach(function(p){h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#cfd8da"/>'});
+    var B={sh:[108,100],el:[86,172],wr:[72,238],kn:[126,318]};
+    Object.keys(B).forEach(function(k){var p=B[k];h+=jt('R_'+k,p[0],p[1],11)+jt('L_'+k,mx(p[0]),p[1],11)});
+    h+='<text x="10" y="24" font-size="14" font-weight="700" fill="#9aa8ad">R</text><text x="280" y="24" font-size="14" font-weight="700" fill="#9aa8ad">L</text>';
+    $('bodySvg').innerHTML=h;
+  }
+
+  function handG(side){
+    var h='';
+    h+='<rect x="56" y="200" width="64" height="56" rx="14" fill="'+SKIN+'" stroke="'+SKIN_E+'" stroke-width="1.5"/>';
+    h+=limb([[54,196],[28,152],[14,124],[8,102]],23);
+    var F=[[50,28],[76,14],[102,24],[127,48]];
+    F.forEach(function(f){h+=limb([[f[0],130],[f[0],f[1]]],21)});
+    h+='<rect x="36" y="106" width="104" height="104" rx="26" fill="'+SKIN+'" stroke="'+SKIN_E+'" stroke-width="1.5"/>';
+    F.forEach(function(f){h+='<rect x="'+(f[0]-10.5)+'" y="104" width="21" height="14" fill="'+SKIN+'"/>'});
+    h+='<path d="M40 176 L54 196" stroke="'+SKIN+'" stroke-width="20" stroke-linecap="round"/>';
+    [[50,46],[76,34],[102,43],[127,64]].forEach(function(p){h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#cfd8da"/>'});
+    var H={mcp1:[28,152],pip1:[14,124],mcp2:[50,116],pip2:[50,74],mcp3:[76,112],pip3:[76,62],mcp4:[102,116],pip4:[102,72],mcp5:[127,122],pip5:[127,88],wr:[88,232]};
+    Object.keys(H).forEach(function(k){var p=H[k];h+=jt(side+'_'+k,p[0],p[1],k==='wr'?11:9.5)});
+    return h;
+  }
+  function drawHands(){
+    var s='<g transform="translate(12,18)">'+handG('R')+'</g><g transform="translate(348,18) scale(-1,1)">'+handG('L')+'</g>';
+    [['拇',17,104],['食',62,31],['中',88,17],['环',114,27],['小',139,51]].forEach(function(a){
+      s+='<text x="'+a[1]+'" y="'+a[2]+'" font-size="11" fill="#9aa8ad" text-anchor="middle">'+a[0]+'</text>'+
+         '<text x="'+(360-a[1])+'" y="'+a[2]+'" font-size="11" fill="#9aa8ad" text-anchor="middle">'+a[0]+'</text>';
+    });
+    [['DIP',62,'#bdc8cb'],['PIP',93,'#8b9ca1'],['MCP',134,'#8b9ca1'],['腕',253,'#8b9ca1']].forEach(function(a){
+      s+='<text x="180" y="'+a[1]+'" font-size="11" font-weight="600" fill="'+a[2]+'" text-anchor="middle">'+a[0]+'</text>';
+    });
+    $('handSvg').innerHTML=s;
+  }
+
+  /* ================= 关节表格 ================= */
+  function drawTable(){
+    var h='<table class="jtab"><thead><tr><th style="text-align:left;padding-left:16px">关节</th><th>右·压痛</th><th>右·肿胀</th><th>左·压痛</th><th>左·肿胀</th></tr></thead><tbody>';
+    JOINTS.forEach(function(j,i){
+      h+='<tr><td class="n">'+String(i+1).padStart(2,'0')+' '+j.n+'<span class="en">'+j.en+'</span></td>';
+      ['R_T','R_S','L_T','L_S'].forEach(function(c){var sd=c[0],m=c[2];
+        h+='<td><button class="tg '+m+'" data-k="'+sd+'_'+j.k+'" data-m="'+m+'">'+(m==='T'?'压':'肿')+'</button></td>'});
+      h+='</tr>';
+    });
+    h+='</tbody><tfoot><tr><td>合计（/14）</td><td id="sumRT">0</td><td id="sumRS">0</td><td id="sumLT">0</td><td id="sumLS">0</td></tr></tfoot></table>';
+    $('tableWrap').innerHTML=h;
+  }
+
+  function jointNames(set){
+    var out=[];JOINTS.forEach(function(j){var r=set['R_'+j.k],l=set['L_'+j.k];
+      if(r&&l)out.push('双'+j.s);else if(r)out.push('右'+j.s);else if(l)out.push('左'+j.s)});return out}
+
+  function paint(){
+    document.querySelectorAll('.jt').forEach(function(g){var k=g.getAttribute('data-k');
+      g.classList.toggle('t',!!st.T[k]);g.classList.toggle('s',!!st.S[k])});
+    document.querySelectorAll('.tg').forEach(function(b){b.classList.toggle('on',!!st[b.dataset.m][b.dataset.k])});
+    var c=function(m,sd){return keys(st[m]).filter(function(k){return k[0]===sd}).length};
+    $('sumRT').textContent=c('T','R');$('sumRS').textContent=c('S','R');$('sumLT').textContent=c('T','L');$('sumLS').textContent=c('S','L');
+    $('cntT').textContent=keys(st.T).length+'/28';$('cntS').textContent=keys(st.S).length+'/28';
+    var tn=jointNames(st.T),sn=jointNames(st.S),jp=$('jointPills');
+    if(tn.length||sn.length){
+      jp.hidden=false;
+      jp.innerHTML=tn.map(function(n){return '<span class="pillT">压 '+n+'</span>'}).join('')+sn.map(function(n){return '<span class="pillS">肿 '+n+'</span>'}).join('');
+    }else{jp.hidden=true;jp.innerHTML=''}
+    update();
+  }
+
+  function toggle(k,m,el){
+    st[m][k]=st[m][k]?0:1;
+    if(navigator.vibrate)try{navigator.vibrate(8)}catch(x){}
+    var sd=k[0]==='R'?'右':'左', j=JMAP[k.slice(2)], on=!!st[m][k], ml=m==='T'?'压痛':'肿胀', mc=m==='T'?'var(--T)':'var(--S)';
+    if(j)$('tapInfo').innerHTML=(on?'✓ 已标记':'已取消')+'：<b>'+sd+j.n+'</b>（'+j.en+'）· <b style="color:'+mc+'">'+ml+'</b>';
+    paint();saveDraft();
+    if(el){var d=el.querySelector('.dot');if(d){d.classList.remove('pulse');void d.getBBox;setTimeout(function(){d.classList.add('pulse')},0)}}
+  }
+  function onFig(e){
+    var g=e.target.closest('.jt');
+    if(g){toggle(g.getAttribute('data-k'),mode,g);return}
+    if(e.target.closest('.hand-link'))$('handsAnchor').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  $('bodySvg').addEventListener('click',onFig);$('handSvg').addEventListener('click',onFig);
+  $('tableWrap').addEventListener('click',function(e){var b=e.target.closest('.tg');if(b)toggle(b.dataset.k,b.dataset.m)});
+
+  document.querySelectorAll('.mode').forEach(function(b){b.addEventListener('click',function(){
+    mode=b.dataset.mode;document.querySelectorAll('.mode').forEach(function(x){x.classList.toggle('on',x===b)});
+    $('modeTip').innerHTML=mode==='T'?'当前：标记<b style="color:var(--T)">压痛关节</b>（TJC28）':'当前：标记<b style="color:var(--S)">肿胀关节</b>（SJC28）';
+  })});
+  $('clearMode').onclick=function(){if(!keys(st[mode]).length)return;if(confirm('清除所有'+(mode==='T'?'压痛':'肿胀')+'标记？')){st[mode]={};$('tapInfo').textContent='已清除全部'+(mode==='T'?'压痛':'肿胀')+'标记';paint();saveDraft()}};
+  $('clearJoints').onclick=function(){if(!keys(st.T).length&&!keys(st.S).length)return;if(confirm('清除全部关节标记？')){st={T:{},S:{}};  $('tapInfo').textContent='点击上方全身或双手关节圆点进行标记';paint();saveDraft()}};
+  $('tableToggle').onclick=function(){var c=$('tableCard').classList.toggle('collapsed');$('tableWrap').hidden=c};
+  $('patientToggle').onclick=function(){var c=$('patientCard').classList.toggle('collapsed');$('patientForm').hidden=c};
+
+  /* ================= 数值输入 ================= */
+  VF.forEach(function(f){
+    var n=$('v_'+f),r=$('r_'+f);
+    if(draft&&draft.v&&draft.v[f]!=null)n.value=draft.v[f];
+    var lim=function(){var v=val(f);if(v==null)return;if(v<0)n.value=0;if(r&&v>100)n.value=100};
+    n.addEventListener('input',function(){if(r&&val(f)!=null)r.value=Math.min(100,Math.max(0,val(f)));update();saveDraft()});
+    n.addEventListener('change',function(){lim();update();saveDraft()});
+    if(r){if(val(f)!=null)r.value=val(f);
+      r.addEventListener('input',function(){n.value=r.value;update();saveDraft()})}
+  });
+  document.querySelectorAll('[data-clr]').forEach(function(b){b.onclick=function(){var f=b.dataset.clr;$('v_'+f).value='';if($('r_'+f))$('r_'+f).value=0;update();saveDraft()}});
+  PF.forEach(function(f){var el=$('f_'+f);if(draft&&draft.p&&draft.p[f])el.value=draft.p[f];el.addEventListener('input',saveDraft);el.addEventListener('change',saveDraft)});
+  if(!$('f_date').value)$('f_date').value=today();
+
+  /* ================= 计算 ================= */
+  function calc(){
+    var T=keys(st.T).length,S=keys(st.S).length,gh=val('gh'),esr=val('esr'),crp=val('crp'),phga=val('phga'),base=val('base');
+    var r={T:T,S:S,gh:gh,esr:esr,crp:crp,phga:phga,pain:val('pain'),base:base};
+    var a=0.56*Math.sqrt(T)+0.28*Math.sqrt(S);
+    if(esr!=null){var e=Math.max(esr,1);
+      r.esrV=gh!=null? a+0.70*Math.log(e)+0.014*gh : (a+0.70*Math.log(e))*1.08+0.16; r.esr3=gh==null; r.esrClamp=esr<1}
+    if(crp!=null){var c=Math.max(crp,0);
+      r.crpV=gh!=null? a+0.36*Math.log(c+1)+0.014*gh+0.96 : (a+0.36*Math.log(c+1))*1.10+1.15; r.crp3=gh==null}
+    if(gh!=null&&phga!=null){r.cdai=T+S+gh/10+phga/10; if(crp!=null)r.sdai=r.cdai+crp/10}
+    if(r.esrV!=null&&r.crpV!=null){r.pk=prefK;r.pv=prefK==='CRP'?r.crpV:r.esrV}
+    else if(r.esrV!=null){r.pk='ESR';r.pv=r.esrV}
+    else if(r.crpV!=null){r.pk='CRP';r.pv=r.crpV}
+    if(r.pv!=null){r.pg=gradeDAS(r.pv);if(base!=null)r.eu=eular(Math.round(r.pv*100)/100,base)}
+    return r;
+  }
+  function update(){
+    var r=calc();
+    if(r.pv!=null){var L=LEVELS[r.pg];
+      $('sbNum').textContent=f2(r.pv);$('sbNum').style.background=L.c;
+      $('sbLevel').textContent=L.name;$('sbLevel').style.color=L.c;
+      $('sbSub').textContent='DAS28-'+r.pk+(r.pk==='ESR'?(r.esr3?'（3变量）':''):(r.crp3?'（3变量）':''))+' · TJC '+r.T+' · SJC '+r.S;
+    }else{
+      $('sbNum').textContent='—';$('sbNum').style.background='#9aa8ad';
+      $('sbLevel').textContent='请填写 ESR 或 CRP';$('sbLevel').style.color='var(--mute)';
+      $('sbSub').textContent='TJC '+r.T+' · SJC '+r.S+(r.gh!=null?' · GH '+r.gh:'');
+    }
+    return r;
+  }
+
+  /* ================= 结果 ================= */
+  var last=null;
+  function mcard(k,v,g,f,gr){
+    if(v==null)return '<div class="mcard na"><div class="k">'+k+'</div><div class="v">'+g+'</div></div>';
+    var L=LEVELS[gr];return '<div class="mcard"><div class="k">'+k+'</div><div class="v" style="color:'+L.c+'">'+v+'</div><div class="g" style="color:'+L.c+'">'+SHORT[gr]+'</div>'+(f?'<div class="f">'+f+'</div>':'')+'</div>'}
+
+  function buildResult(){
+    var r=calc(),p=patient();last={r:r,p:p,T:keys(st.T),S:keys(st.S)};
+    var h='<div class="card res-top">';
+    if(p.name||p.id)h+='<div class="sub" style="margin-bottom:10px">'+esc([p.name,p.sex,p.age?p.age+'岁':'',p.stage,p.id?'ID '+p.id:''].filter(Boolean).join(' · '))+'</div>';
+    if(r.esrV!=null&&r.crpV!=null){
+      h+='<div><div class="pswitch"><button data-pk="ESR" class="'+(r.pk==='ESR'?'on':'')+'">DAS28-ESR</button><button data-pk="CRP" class="'+(r.pk==='CRP'?'on':'')+'">DAS28-CRP</button></div></div>';
+    }
+    if(r.pv!=null){
+      var L=LEVELS[r.pg],MAXG=9;
+      var pct=function(v){return Math.min(100,Math.max(0,v/MAXG*100))};
+      h+='<div class="big-l">DAS28-'+r.pk+((r.pk==='ESR'?r.esr3:r.crp3)?'（3 变量公式）':'')+'</div><div class="big" style="color:'+L.c+'">'+f2(r.pv)+'</div>';
+      h+='<div class="lvl" style="background:'+L.bg+';color:'+L.c+'">'+L.name+'</div><div class="lvl-en">'+L.en+'</div>';
+      var cuts=[0,2.6,3.2,5.1,MAXG];
+      h+='<div class="gauge"><div class="pin" style="left:'+pct(r.pv)+'%"></div><div class="bars">'+
+        LEVELS.map(function(l,i){return '<div style="width:'+((cuts[i+1]-cuts[i])/MAXG*100)+'%;background:'+l.c+';opacity:'+(i===r.pg?1:.28)+'"></div>'}).join('')+
+        '</div><div class="ticks">'+[2.6,3.2,5.1].map(function(t){return '<span style="left:'+pct(t)+'%">'+t+'</span>'}).join('')+'</div></div>';
+    }else{
+      h+='<div class="big" style="color:var(--faint);font-size:40px">—</div><div class="lvl" style="background:#eef2f2;color:var(--mute)">无法计算 DAS28</div>'+
+         '<div class="warn">请至少填写 <b>ESR</b> 或 <b>CRP</b> 其中一项，才能计算 DAS28。</div>';
+    }
+    h+='</div>';
+
+    if(r.pv!=null){
+      h+='<div class="card sec"><h3>🩺 达标治疗（T2T）指导</h3><div class="advice" style="background:'+LEVELS[r.pg].bg+';color:#3a2a12">'+LEVELS[r.pg].adv+'</div>';
+      if(r.eu)h+='<div class="kv" style="margin-top:10px;border-top:1px solid var(--line);padding-top:12px"><span class="l">EULAR 疗效（基线 '+r.base+' → '+f2(r.pv)+'，改善 '+f2(r.base-Math.round(r.pv*100)/100)+'）</span><b style="color:'+r.eu.c+'">'+r.eu.t+'</b></div>';
+      if(r.esrClamp)h+='<div class="warn">ESR 低于 1 mm/h，已按 1 计算。</div>';
+      h+='</div>';
+    }
+
+    h+='<div class="card sec"><h3>📊 各评分体系</h3><div class="grid2">';
+    h+=mcard('DAS28-ESR',r.esrV!=null?f2(r.esrV):null,r.esrV!=null?0:'需填写 ESR',r.esr3?'3 变量公式（无 GH）':'4 变量公式',r.esrV!=null?gradeDAS(r.esrV):0);
+    h+=mcard('DAS28-CRP',r.crpV!=null?f2(r.crpV):null,r.crpV!=null?0:'需填写 CRP',r.crp3?'3 变量公式（无 GH）':'4 变量公式',r.crpV!=null?gradeDAS(r.crpV):0);
+    h+=mcard('CDAI',r.cdai!=null?f1(r.cdai):null,r.cdai!=null?0:'需 GH + PhGA','',r.cdai!=null?gradeCDAI(r.cdai):0);
+    h+=mcard('SDAI',r.sdai!=null?f1(r.sdai):null,r.sdai!=null?0:'需 GH + PhGA + CRP','',r.sdai!=null?gradeSDAI(r.sdai):0);
+    h+='</div></div>';
+
+    var cnt=function(m,sd){return last[m].filter(function(k){return k[0]===sd}).length};
+    h+='<div class="card sec"><h3>🦴 关节查体</h3>';
+    h+='<div class="kv"><span class="l">压痛关节数 TJC28</span><b style="color:var(--T)">'+r.T+'（右 '+cnt('T','R')+' / 左 '+cnt('T','L')+'）</b></div>';
+    h+='<div class="kv"><span class="l">肿胀关节数 SJC28</span><b style="color:var(--S)">'+r.S+'（右 '+cnt('S','R')+' / 左 '+cnt('S','L')+'）</b></div>';
+    var tn=jointNames(st.T),sn=jointNames(st.S);
+    h+='<div class="jlist" style="margin-top:8px">'+(tn.length?tn.map(function(n){return '<span class="pillT">压 '+n+'</span>'}).join(''):'')+
+       (sn.length?sn.map(function(n){return '<span class="pillS">肿 '+n+'</span>'}).join(''):'')+(!tn.length&&!sn.length?'<span class="sub">无压痛及肿胀关节</span>':'')+'</div>';
+    h+='</div>';
+
+    h+='<div class="card sec"><h3>🧪 录入指标</h3>';
+    [['患者总体健康 GH',r.gh,'mm'],['血沉 ESR',r.esr,'mm/h'],['C 反应蛋白 CRP',r.crp,'mg/L'],['医师总体评估 PhGA',r.phga,'mm'],['关节疼痛 Pain VAS',r.pain,'mm']].forEach(function(x){
+      h+='<div class="kv"><span class="l">'+x[0]+'</span><span>'+(x[1]!=null?'<b>'+x[1]+'</b> '+x[2]:'<span class="sub">未填写</span>')+'</span></div>'});
+    h+='</div>';
+
+    var canShare=!!navigator.share;
+    h+='<div class="actions"><button class="btn" id="saveBtn">💾 保存记录</button><button class="btn ghost" id="copyBtn">📋 复制报告</button>'+
+       (canShare?'<button class="btn line" id="shareBtn">↗ 分享</button>':'')+'<button class="btn line" id="newBtn"'+(canShare?'':' style="grid-column:1/-1"')+'>↺ 新的评估</button></div>';
+    h+='<p class="disc">评估日期：'+esc(p.date||today())+(p.doc?' · 评估医师：'+esc(p.doc):'')+'<br>本结果依据 DAS28 评分量表计算，仅供临床参考，不能替代医生判断。</p>';
+    $('sheetBody').innerHTML=h;
+    $('sheetBody').querySelectorAll('[data-pk]').forEach(function(b){b.onclick=function(){prefK=b.dataset.pk;update();buildResult()}});
+    $('saveBtn').onclick=saveRecord;
+    $('copyBtn').onclick=function(){copy(report())};
+    if($('shareBtn'))$('shareBtn').onclick=function(){navigator.share({title:'DAS28 评估报告',text:report()}).catch(function(){})};
+    $('newBtn').onclick=function(){closeSheet();resetAll(true)};
+  }
+
+  function report(){
+    var r=last.r,p=last.p,L=[];
+    L.push('【类风湿关节炎 DAS28 疾病活动度评估报告】');
+    if(p.name||p.sex||p.age)L.push('患者：'+[p.name,p.sex,p.age?p.age+'岁':''].filter(Boolean).join(' / ')+(p.stage?'（'+p.stage+'）':''));
+    if(p.id)L.push('病历号/ID：'+p.id);
+    L.push('评估日期：'+(p.date||today())+(p.doc?'　评估医师：'+p.doc:''));
+    L.push('————————————');
+    L.push('压痛关节数 TJC28：'+r.T+'　肿胀关节数 SJC28：'+r.S);
+    var tn=jointNames(st.T),sn=jointNames(st.S);
+    if(tn.length)L.push('  压痛：'+tn.join('、'));
+    if(sn.length)L.push('  肿胀：'+sn.join('、'));
+    L.push('GH：'+(r.gh!=null?r.gh+' mm':'未填')+'　ESR：'+(r.esr!=null?r.esr+' mm/h':'未填')+'　CRP：'+(r.crp!=null?r.crp+' mg/L':'未填')+(r.phga!=null?'　PhGA：'+r.phga+' mm':''));
+    L.push('————————————');
+    if(r.esrV!=null)L.push('DAS28-ESR：'+f2(r.esrV)+'（'+LEVELS[gradeDAS(r.esrV)].name+'）'+(r.esr3?' [3变量]':''));
+    if(r.crpV!=null)L.push('DAS28-CRP：'+f2(r.crpV)+'（'+LEVELS[gradeDAS(r.crpV)].name+'）'+(r.crp3?' [3变量]':''));
+    if(r.cdai!=null)L.push('CDAI：'+f1(r.cdai)+'（'+SHORT[gradeCDAI(r.cdai)]+'）');
+    if(r.sdai!=null)L.push('SDAI：'+f1(r.sdai)+'（'+SHORT[gradeSDAI(r.sdai)]+'）');
+    if(r.pv!=null){L.push('疾病活动度：'+LEVELS[r.pg].name);
+      if(r.eu)L.push('EULAR 疗效：'+r.eu.t+'（基线 '+r.base+'）');
+      L.push('T2T 指导：'+LEVELS[r.pg].adv)}
+    else L.push('未填写 ESR/CRP，无法计算 DAS28');
+    L.push('————————————');L.push('注：结果仅供临床参考，不能替代医生判断。');
+    return L.join('\n');
+  }
+  function copy(t){
+    var ok=function(){toast('报告已复制到剪贴板')};
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+    function fb(){var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:-1000px;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,99999);
+      try{document.execCommand('copy');ok()}catch(e){toast('复制失败，请手动复制')}document.body.removeChild(ta)}
+  }
+  function saveRecord(){
+    var r=last.r;if(r.pv==null){toast('未计算出 DAS28，请先填写 ESR 或 CRP');return}
+    var h=store.get(K_HIST,[]);
+    h.push({ts:Date.now(),date:last.p.date||today(),p:last.p,T:last.T,S:last.S,tjc:r.T,sjc:r.S,gh:r.gh,esr:r.esr,crp:r.crp,phga:r.phga,
+      esrV:r.esrV,crpV:r.crpV,cdai:r.cdai,sdai:r.sdai,pk:r.pk,pv:Math.round(r.pv*100)/100,pg:r.pg});
+    store.set(K_HIST,h);toast('✅ 已保存到评估记录');
+    $('saveBtn').textContent='✓ 已保存';$('saveBtn').disabled=true;$('saveBtn').style.opacity=.6;
+  }
+  function openSheet(){buildResult();$('mask').classList.add('show');$('sheet').classList.add('show');$('sheetBody').scrollTop=0;document.body.classList.add('lock')}
+  function closeSheet(){$('mask').classList.remove('show');$('sheet').classList.remove('show');document.body.classList.remove('lock')}
+  $('resultBtn').onclick=openSheet;$('resultBtn2').onclick=openSheet;$('mask').onclick=closeSheet;$('closeSheet').onclick=closeSheet;
+
+  function resetAll(keepPatient){
+    st={T:{},S:{}};
+    ['gh','esr','crp','phga','pain'].forEach(function(f){$('v_'+f).value='';if($('r_'+f))$('r_'+f).value=0});
+    if(!keepPatient){PF.forEach(function(f){$('f_'+f).value=''});$('f_date').value=today();$('v_base').value=''}
+    paint();saveDraft();window.scrollTo({top:0,behavior:'smooth'});toast('已清空，可开始新的评估');
+  }
+  $('resetBtn').onclick=function(){if(confirm('确定清空所有关节标记、指标和患者信息？'))resetAll(false)};
+
+  /* ================= 基线调取 ================= */
+  function pkey(p){return (p.name||'未填写姓名')+(p.id?'（'+p.id+'）':'')}
+  $('fillBase').onclick=function(){
+    var p=patient(),k=pkey(p);
+    if(!p.name&&!p.id){toast('请先在患者信息中填写姓名或病历号');return}
+    var h=store.get(K_HIST,[]).filter(function(r){return pkey(r.p)===k}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts});
+    if(!h.length){toast('未找到该患者的历史记录');return}
+    var r=h[h.length-1];$('v_base').value=r.pv;update();saveDraft();toast('已调取 '+r.date+' 的 DAS28：'+f2(r.pv));
+  };
+
+  /* ================= 记录页 ================= */
+  function renderHistory(){
+    var h=store.get(K_HIST,[]).slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts});
+    var ks=[];h.forEach(function(r){var k=pkey(r.p);if(ks.indexOf(k)<0)ks.push(k)});
+    var f=$('patientFilter'),cur=f.value;if(ks.indexOf(cur)<0)cur='';
+    f.innerHTML='<option value="">全部患者（'+h.length+' 条）</option>'+ks.map(function(k){return '<option'+(k===cur?' selected':'')+'>'+esc(k)+'</option>'}).join('');
+    var list=cur?h.filter(function(r){return pkey(r.p)===cur}):h;
+    drawTrend(list);$('trendCount').textContent=list.length?'共 '+list.length+' 次':'';
+    if(!list.length){$('histList').innerHTML='<div class="empty"><div class="e">📭</div>暂无评估记录<br>完成评估后点击「保存记录」即可在此查看</div>';return}
+    $('histList').innerHTML=list.slice().reverse().map(function(r){var L=LEVELS[r.pg];
+      return '<div class="hrow"><div class="hnum" style="background:'+L.c+'">'+f2(r.pv)+'</div><div class="hm"><div class="a">'+esc(pkey(r.p))+
+        ' <span style="color:'+L.c+';font-size:13px">'+SHORT[r.pg]+'</span></div><div class="b">'+esc(r.date)+' · DAS28-'+r.pk+' · TJC '+r.tjc+' · SJC '+r.sjc+
+        (r.esr!=null?' · ESR '+r.esr:'')+(r.crp!=null?' · CRP '+r.crp:'')+'</div></div><button class="x" data-del="'+r.ts+'">🗑</button></div>'}).join('');
+  }
+  function drawTrend(list){
+    var pts=list.slice(-12);
+    if(!pts.length){$('trend').innerHTML='<div class="empty" style="padding:20px">保存评估后显示 DAS28 趋势曲线</div>';return}
+    var W=340,H=180,l=28,r=10,t=12,b=26;
+    var ymax=Math.max(8,Math.ceil(Math.max.apply(null,pts.map(function(p){return p.pv}))+0.6));
+    var y=function(v){return t+(H-t-b)*(1-v/ymax)},x=function(i){return pts.length===1?(l+W-r)/2:l+(W-l-r)*i/(pts.length-1)};
+    var s='<svg viewBox="0 0 '+W+' '+H+'">';
+    [[0,2.6],[2.6,3.2],[3.2,5.1],[5.1,ymax]].forEach(function(bd,i){s+='<rect x="'+l+'" y="'+y(bd[1])+'" width="'+(W-l-r)+'" height="'+(y(bd[0])-y(bd[1]))+'" fill="'+LEVELS[i].c+'" opacity=".1"/>'});
+    [0,2.6,3.2,5.1,ymax].forEach(function(v){s+='<text x="'+(l-4)+'" y="'+(y(v)+4)+'" font-size="10" fill="#9aa8ad" text-anchor="end">'+v+'</text>'});
+    if(pts.length>1)s+='<polyline fill="none" stroke="#14b8a6" stroke-width="2.5" stroke-linejoin="round" points="'+pts.map(function(p,i){return x(i)+','+y(p.pv)}).join(' ')+'"/>';
+    pts.forEach(function(p,i){var c=LEVELS[p.pg].c;
+      s+='<circle cx="'+x(i)+'" cy="'+y(p.pv)+'" r="5" fill="#fff" stroke="'+c+'" stroke-width="3"/>';
+      s+='<text x="'+x(i)+'" y="'+(y(p.pv)-9)+'" font-size="11" font-weight="700" fill="'+c+'" text-anchor="middle">'+f2(p.pv)+'</text>';
+      if(pts.length<=6||i%2===0||i===pts.length-1)s+='<text x="'+x(i)+'" y="'+(H-8)+'" font-size="10" fill="#9aa8ad" text-anchor="middle">'+p.date.slice(5)+'</text>'});
+    $('trend').innerHTML=s+'</svg>';
+  }
+  $('patientFilter').onchange=renderHistory;
+  $('histList').addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b||!confirm('删除这条评估记录？'))return;
+    store.set(K_HIST,store.get(K_HIST,[]).filter(function(r){return String(r.ts)!==b.dataset.del}));renderHistory()});
+  $('clearHist').onclick=function(){if(confirm('确定清空全部评估记录？此操作不可恢复。')){store.set(K_HIST,[]);renderHistory()}};
+
+  $('lvTable').innerHTML='<tr><th>分级</th><th>阈值</th><th>临床意义与 T2T 原则</th></tr>'+LEVELS.map(function(L){return '<tr><td style="white-space:nowrap"><span class="dotc" style="background:'+L.c+'"></span><b style="color:'+L.c+'">'+L.name+'</b></td><td style="white-space:nowrap">'+L.th+'</td><td>'+L.adv+'</td></tr>'}).join('');
+
+  document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){
+    var v=t.dataset.view;document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===t)});
+    ['assess','history','guide'].forEach(function(k){$('view-'+k).hidden=k!==v});
+    $('scorebar').hidden=v!=='assess';
+    $('app').style.paddingBottom=v==='assess'?'':'calc(76px + env(safe-area-inset-bottom))';
+    if(v==='history')renderHistory();window.scrollTo(0,0);
+  })});
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show')},1700)}
+
+  drawBody();drawHands();drawTable();paint();
+})();
+</script>
+</body>
+</html>
